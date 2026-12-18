@@ -26,10 +26,12 @@ def buscar_codigo(diccionarioConsulta, codigoBuscado):
 
 def unidades_categoria(herramientasCatalogo, bodegaStock, categoriaBuscada):
     totalUnidades = 0
+    categoriaNormalizada = categoriaBuscada.strip().lower()
+
     for codigoActual in herramientasCatalogo:
         datosHerramienta = herramientasCatalogo[codigoActual]
-        categoriaActual = datosHerramienta[1]
-        if categoriaActual == categoriaBuscada:
+        categoriaActual = datosHerramienta[1].lower()
+        if categoriaActual == categoriaNormalizada:
             unidadesActuales = bodegaStock[codigoActual][1]
             totalUnidades = totalUnidades + unidadesActuales
 
@@ -38,9 +40,11 @@ def unidades_categoria(herramientasCatalogo, bodegaStock, categoriaBuscada):
 
 def busqueda_precio(herramientasCatalogo, bodegaStock, precioMinimo, precioMaximo):
     herramientasEncontradas = []
+
     for codigoActual in bodegaStock:
         precioActual = bodegaStock[codigoActual][0]
-        if precioMinimo <= precioActual <= precioMaximo:
+        unidadesActuales = bodegaStock[codigoActual][1]
+        if precioMinimo <= precioActual <= precioMaximo and unidadesActuales != 0:
             nombreActual = herramientasCatalogo[codigoActual][0]
             textoResultado = f"{nombreActual}--{codigoActual}"
             herramientasEncontradas.append(textoResultado)
@@ -48,6 +52,7 @@ def busqueda_precio(herramientasCatalogo, bodegaStock, precioMinimo, precioMaxim
     if len(herramientasEncontradas) == 0:
         print("No hay herramientas en ese rango de precios.")
     else:
+        herramientasEncontradas.sort()
         print(f"Las herramientas encontradas son: {herramientasEncontradas}")
 
 
@@ -129,6 +134,7 @@ def eliminar_herramienta(herramientasCatalogo, bodegaStock, codigoBuscado):
     existeCodigo = buscar_codigo(herramientasCatalogo, codigoBuscado)
     if existeCodigo:
         del herramientasCatalogo[codigoBuscado]
+        del bodegaStock[codigoBuscado]
         return True
     return False
 
@@ -192,14 +198,14 @@ def programa_principal():
             case 3:
                 continuarActualizando = "s"
                 while continuarActualizando == "s":
-                    codigoIngresado = input("Ingrese código de la herramienta: ").strip()
+                    codigoIngresado = input("Ingrese código de la herramienta: ").strip().upper()
 
                     precioValido = False
                     nuevoPrecio = 0
                     while not precioValido:
                         try:
                             nuevoPrecio = int(input("Ingrese nuevo precio: "))
-                            if nuevoPrecio >= 0:
+                            if nuevoPrecio > 0:
                                 precioValido = True
                             else:
                                 print("El precio debe ser un número entero mayor que cero")
@@ -269,7 +275,7 @@ def programa_principal():
                         print("Debe ingresar 's' o 'n'.")
                         registroValido = False
                     else:
-                        valorElectrica = respuestaElectrica
+                        valorElectrica = respuestaElectrica == "s"
 
                 precioIngresado = 0
                 if registroValido:
